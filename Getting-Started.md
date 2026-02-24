@@ -1,75 +1,104 @@
 # Getting Started
 
+Get from download to your first AI session in under 5 minutes.
+
 ## Prerequisites
 
-| Requirement | Version |
+- macOS 13+, Windows 10+, or Ubuntu 22.04+
+- Claude Code CLI installed and authenticated (`claude --version` should work)
+
+---
+
+## Install the daemon
+
+### macOS — Homebrew (recommended)
+
+```bash
+brew tap clawde-io/clawde
+brew install clawd
+```
+
+### macOS / Linux — one-liner
+
+```bash
+curl -fsSL https://clawde.io/install.sh | bash
+```
+
+Installs `clawd` to `~/.local/bin/`. Verifies SHA256 checksum before installing. Then add it to your PATH if prompted.
+
+### Direct download
+
+Download the binary for your platform from [GitHub Releases](https://github.com/clawde-io/apps/releases):
+
+| Platform | Binary |
 | --- | --- |
-| macOS / Linux / Windows | Any modern version |
-| [Rust](https://rustup.rs) | 1.78+ (for building from source) |
-| [Flutter](https://flutter.dev/docs/get-started/install) | 3.24+ (for building the apps) |
-| Any AI provider | Claude Code, Codex, Cursor, or Aider |
+| macOS (Apple Silicon) | `clawd-aarch64-apple-darwin` |
+| macOS (Intel) | `clawd-x86_64-apple-darwin` |
+| Linux x86_64 | `clawd-x86_64-unknown-linux-gnu` |
+| Windows x86_64 | `clawd-x86_64-pc-windows-msvc.exe` |
 
-## Option A — Download a release (coming soon)
-
-Pre-built binaries will be available on the [Releases](https://github.com/clawde-io/apps/releases) page. Download `clawd` for your platform, add it to your PATH, and start the daemon.
-
-## Option B — Build from source
-
-### 1. Clone the repo
+After downloading, make it executable and move to your PATH:
 
 ```bash
-git clone https://github.com/clawde-io/apps.git
-cd apps
+chmod +x clawd-aarch64-apple-darwin
+mv clawd-aarch64-apple-darwin /usr/local/bin/clawd
 ```
 
-### 2. Build the daemon
+**macOS Gatekeeper:** the first time, run `xattr -d com.apple.quarantine /usr/local/bin/clawd` to remove the quarantine flag.
 
-```bash
-cd daemon
-cargo build --release
-# Binary is at daemon/target/release/clawd
-```
+---
 
-Add it to your PATH:
-
-```bash
-# macOS / Linux
-export PATH="$PATH:$(pwd)/target/release"
-```
-
-### 3. Start the daemon
+## Step 2: Start the daemon
 
 ```bash
 clawd start
-# Daemon listens on ws://127.0.0.1:4300
 ```
 
-### 4. Build and run the desktop app
+The daemon runs on `localhost:4300` and persists in the background.
+
+---
+
+## Step 3: Verify everything is working
 
 ```bash
-# Install melos
-dart pub global activate melos
-
-# Install all Dart dependencies
-melos bootstrap
-
-# Run on macOS
-melos run dev
+clawd doctor
 ```
 
-## First session
+Expected output:
 
-1. Open the ClawDE desktop app
-2. Click **New session** and choose a repo
-3. ClawDE detects your installed AI providers (Claude Code, Codex, etc.)
-4. Start chatting — the daemon streams responses back in real time
+```text
+  ✓ Port 4300 available       port 4300 is free
+  ✓ claude CLI installed      claude 1.x.x
+  ✓ claude CLI authenticated  logged in
+  ✓ SQLite DB accessible      ~/.local/share/clawd/clawd.db
+  ✓ Disk space                45GB free
+  ✓ Relay reachable           api.clawde.io reachable
 
-## Remote access (Personal Remote tier)
+All checks passed.
+```
 
-To access your sessions from anywhere (including the mobile app over the internet):
+---
 
-1. Sign in at [clawde.io](https://clawde.io) and subscribe to **Personal Remote** ($9.99/year)
-2. Run `clawd relay start` — the daemon establishes an outbound mTLS tunnel to `api.clawde.io`
-3. Open the mobile app and pair with the relay QR code
+## Step 4: Download the client app
 
-Your machine stays the host. We just route the traffic.
+Download the desktop or mobile app from [clawde.io/#download](https://clawde.io/#download) and connect it to your daemon.
+
+---
+
+## Step 5: Connect remote devices (optional)
+
+To use ClawDE from your phone or another computer:
+
+1. Open **Settings → Remote Access → Add Device** on the host machine
+2. Scan the QR code or enter the 6-digit PIN on your other device
+3. For off-network access (not just your home/office LAN), subscribe to [Personal Remote](https://clawde.io/#pricing) ($9.99/yr)
+
+---
+
+## Next Steps
+
+- [[Features/Projects]] — organize your repos into projects
+- [[Features/Remote-Access]] — connect from your phone or another machine
+- [[Configuration]] — customize the daemon with config.toml
+- [[Daemon-Reference]] — JSON-RPC 2.0 API for building clients
+- [[Troubleshooting]] — if something isn't working
